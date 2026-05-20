@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster AI // Real-Time Multiplayer Arena</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-glow"></div>
+
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <h1>⚡ QuizMaster <span class="accent">AI</span></h1>
+                <button id="btn-open-rules" class="icon-info-btn">ℹ️ Tech Stack & Rules</button>
+            </div>
+            <p class="subtitle">Real-Time Multiplayer Trivia Arena</p>
+        </header>
+
+        <section id="auth-screen" class="view-panel">
+            <div class="card slide-in">
+                <h2>Secure Gateway Login</h2>
+                
+                
+                <div class="input-group">
+                    <label for="auth-email">Account Email</label>
+                    <input type="text" id="auth-email" placeholder="name@domain.com" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="auth-password">Account Password</label>
+                    <input type="password" id="auth-password" placeholder="••••••••">
+                </div>
+                <div class="input-group">
+                    <label for="username-input">Display Username (Gamer Handle)</label>
+                    <input type="text" id="username-input" placeholder="e.g., CyberKnight" autocomplete="off">
+                </div>
+
+                <div class="auth-buttons-grid">
+                    <button id="btn-login" class="btn primary">Sign In / Register</button>
+                </div>
+
+                <hr class="divider">
+
+                <div id="room-routing-block" class="disabled-zone">
+                    <div class="action-block">
+                        <h3>Host Mode (Dedicated Spectator Panel)</h3>
+                        <button id="btn-create-room" class="btn primary" disabled>Host Arena Match</button>
+                    </div>
+                    <div class="action-block" style="margin-top: 15px;">
+                        <h3>Participant Mode (Join Arena)</h3>
+                        <div class="join-row">
+                            <input type="text" id="room-code-input" placeholder="Lobby Code" maxlength="4" disabled>
+                            <button id="btn-join-room" class="btn secondary" disabled>Join Arena</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="lobby-screen" class="view-panel hidden">
+            <div class="card text-center">
+                <h2>Lobby Code: <span id="display-room-code" class="highlight">----</span></h2>
+                <div id="host-badge" class="badge hidden">🛡️ DEDICATED HOST SPECTOR CONSOLE</div>
+                
+                <div class="players-list-container">
+                    <h3>Connected Competitors</h3>
+                    <ul id="players-list"></ul>
+                </div>
+
+                <div id="host-controls" class="hidden" style="text-align: left;">
+                    <div class="mode-selector">
+                        <label><input type="radio" name="quiz-mode" value="ai" checked> Use Gemini AI Generation Vector</label>
+                        <label style="margin-left: 20px;"><input type="radio" name="quiz-mode" value="manual"> Create Custom Questions Manually</label>
+                    </div>
+
+                    <div id="panel-ai-config" class="input-group">
+                        <label for="quiz-topic">AI Generation Vector (Topic Boundary)</label>
+                        <input type="text" id="quiz-topic" placeholder="e.g., Advanced Java, 90s Pop Culture..." value="General Knowledge">
+                    </div>
+
+                    <div id="panel-manual-config" class="manual-creator-box hidden">
+                        <h4>Form: Append Custom Question Matrix</h4>
+                        <div class="input-group">
+                            <input type="text" id="mq-question" placeholder="Type custom question text...">
+                        </div>
+                        <div class="mq-options-grid">
+                            <input type="text" id="mq-opt0" placeholder="Option A">
+                            <input type="text" id="mq-opt1" placeholder="Option B">
+                            <input type="text" id="mq-opt2" placeholder="Option C">
+                            <input type="text" id="mq-opt3" placeholder="Option D">
+                        </div>
+                        <div class="input-group" style="margin-top: 10px;">
+                            <label>Correct Choice Selection</label>
+                            <select id="mq-correct">
+                                <option value="0">Option A</option>
+                                <option value="1">Option B</option>
+                                <option value="2">Option C</option>
+                                <option value="3">Option D</option>
+                            </select>
+                        </div>
+                        <button id="btn-add-custom-q" class="btn secondary" style="width:100%; margin-bottom:15px;">+ Append Question to Array</button>
+                        <div id="manual-questions-count" style="font-size:0.85rem; color:var(--accent-neon); font-weight:600;">Questions Appended: 0</div>
+                    </div>
+
+                    <button id="btn-start-game" class="btn success" style="margin-top: 15px;">Launch Match Session</button>
+                </div>
+
+                <div id="player-status-message" class="info-box">
+                    Standby. Awaiting host orchestration to broadcast match data...
+                </div>
+            </div>
+        </section>
+
+        <section id="game-screen" class="view-panel hidden">
+            <div class="game-meta">
+                <span id="game-timer">⏳ Time: <b id="timer-count">15</b>s</span>
+                <span id="game-progress">Question 0/0</span>
+            </div>
+            
+            <div class="timer-bar-wrapper">
+                <div id="timer-bar" class="timer-bar-fill"></div>
+            </div>
+
+            <div class="card question-card">
+                <h2 id="question-text">Ingesting prompt metrics...</h2>
+                <div id="options-container" class="options-grid"></div>
+                
+                <div id="host-next-container" class="hidden" style="margin-top: 1.5rem; text-align: right;">
+                    <button id="btn-next-question" class="btn success" style="width: auto; padding: 12px 30px;">Next Question ➡️</button>
+                </div>
+            </div>
+
+            <div id="scoreboard" class="card score-card">
+                <h3>Live Standings (Participants Only)</h3>
+                <div id="live-scores"></div>
+            </div>
+        </section>
+    </div>
+
+    <div id="rules-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h2>Application Architecture</h2>
+            <div class="modal-body">
+                <h4>🛠️ Core Specifications</h4>
+                <ul>
+                    <li><strong>Auth Domain:</strong> Firebase Email/Password User Authentication Identity Framework.</li>
+                    <li><strong>Orchestration:</strong> Dual Engine Setup (Gemini 2.5 Flash API + Manual Input System).</li>
+                    <li><strong>Architecture:</strong> Kahoot-style Dedicated Spectator Host Model.</li>
+                </ul>
+            </div>
+            <button id="btn-close-rules" class="btn secondary" style="width: 100%; margin-top: 15px;">Return to App</button>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
